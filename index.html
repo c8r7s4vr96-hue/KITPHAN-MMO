@@ -705,6 +705,73 @@ html.kp-light #kp-shop-modal #kp-shop-delivery {background:#f4f5f7;color:#25252a
 <style>
 #kp-shop-recipient-email:focus { outline:2px solid #a1a1aa; outline-offset:2px; }
 html.kp-light #kp-shop-recipient-email { background:#fff !important;color:#111827 !important;border-color:#d1d5db !important; }
+
+/* Impossible Login Button (Dock + SVG Tether + Dodge) */
+.kp-dock {
+    position: relative;
+    width: 100%;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: visible;
+    z-index: 20;
+}
+.kp-socket {
+    position: absolute;
+    inset: 0;
+    border-radius: 0.75rem;
+    border: 1px dashed rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.03);
+    pointer-events: none;
+    transition: opacity 0.25s ease, border-color 0.25s ease;
+}
+.kp-dock.is-unlocked .kp-socket {
+    opacity: 0;
+}
+.kp-tether {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+    z-index: 1;
+}
+.kp-tether path {
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.45);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-dasharray: 4 4;
+}
+.kp-tether #kp-anchor {
+    fill: rgba(255, 255, 255, 0.65);
+}
+.kp-dock .kp-cta {
+    position: relative;
+    z-index: 2;
+    will-change: transform;
+    user-select: none;
+    touch-action: manipulation;
+}
+.kp-dock.is-dodging .kp-cta {
+    cursor: not-allowed;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+}
+html.kp-light .kp-socket {
+    border-color: rgba(16, 24, 40, 0.2);
+    background: rgba(16, 24, 40, 0.03);
+}
+html.kp-light .kp-tether path {
+    stroke: rgba(16, 24, 40, 0.45);
+}
+html.kp-light .kp-tether #kp-anchor {
+    fill: rgba(16, 24, 40, 0.7);
+}
+@media (prefers-reduced-motion: reduce) {
+    .kp-dock .kp-cta { transition: none !important; }
+}
 </style>
     <!-- KIT PHAN MMO — 3D Spatial Glassmorphism & Interactive Motion Styles -->
     <link rel="stylesheet" href="kp-3d-styles.css">
@@ -924,9 +991,16 @@ html.kp-light #kp-shop-recipient-email { background:#fff !important;color:#11182
                         <button type="button" onclick="switchAuthMode('forgot')" class="text-zinc-300 hover:text-white font-semibold transition">Quên mật khẩu?</button>
                     </div>
 
-                    <button type="submit" class="w-full py-3 rounded-xl btn-white text-xs md:text-sm shadow-lg uppercase tracking-wider">
-                        ĐĂNG NHẬP NGAY
-                    </button>
+                    <div class="kp-dock" id="kp-dock">
+                        <span class="kp-socket" id="kp-socket" aria-hidden="true"></span>
+                        <svg class="kp-tether" id="kp-tether" aria-hidden="true">
+                            <path id="kp-tether-path" d=""></path>
+                            <circle id="kp-anchor" cx="0" cy="0" r="4"></circle>
+                        </svg>
+                        <button type="submit" id="kp-cta" class="kp-cta w-full py-3 rounded-xl btn-white text-xs md:text-sm shadow-lg uppercase tracking-wider">
+                            <span id="kp-cta-label">ĐĂNG NHẬP NGAY</span>
+                        </button>
+                    </div>
 
                     <p class="text-xs text-center text-zinc-500 pt-1">
                         Chưa có tài khoản? <button type="button" onclick="switchAuthMode('register')" class="text-white font-bold hover:underline">Đăng ký ngay</button>
@@ -4670,5 +4744,151 @@ html.kp-light #kp-shop-recipient-email { background:#fff !important;color:#11182
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
     <script src="kp-3d-scene.js" defer></script>
     <script src="kp-3d-motion.js" defer></script>
+    <script>
+    (function () {
+        const dock = document.getElementById('kp-dock');
+        const cta = document.getElementById('kp-cta');
+        const ctaLabel = document.getElementById('kp-cta-label');
+        const tetherPath = document.getElementById('kp-tether-path');
+        const anchor = document.getElementById('kp-anchor');
+        const userInput = document.getElementById('login-username');
+        const passInput = document.getElementById('login-password');
+        const loginForm = document.getElementById('form-login');
+        if (!dock || !cta || !tetherPath || !anchor || !userInput || !passInput || !loginForm) return;
+
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        let x = 0, y = 0, vx = 0, vy = 0, targetX = 0, targetY = 0;
+        let rafId = null;
+
+        function isReady() {
+            return userInput.value.trim().length > 0 && passInput.value.length > 0;
+        }
+
+        function syncState() {
+            const ready = isReady();
+            dock.classList.toggle('is-unlocked', ready);
+            dock.classList.toggle('is-dodging', !ready);
+            if (ctaLabel) {
+                ctaLabel.textContent = ready ? 'ĐĂNG NHẬP NGAY' : 'NHẬP ĐỦ THÔNG TIN';
+            }
+            if (ready) {
+                targetX = 0;
+                targetY = 0;
+            }
+            startLoop();
+        }
+
+        function updateTether() {
+            const w = dock.offsetWidth;
+            const h = dock.offsetHeight;
+            const ax = w / 2;
+            const ay = h / 2;
+            anchor.setAttribute('cx', ax.toFixed(1));
+            anchor.setAttribute('cy', ay.toFixed(1));
+
+            const dist = Math.hypot(x, y);
+            if (dist < 1.5) {
+                tetherPath.setAttribute('d', '');
+                anchor.style.opacity = '0';
+                return;
+            }
+            anchor.style.opacity = '1';
+            const bx = ax + x;
+            const by = ay + y;
+            const cx = ax + x * 0.5;
+            const cy = ay + y * 0.5 + Math.min(24, dist * 0.2);
+            tetherPath.setAttribute('d', `M ${ax.toFixed(1)} ${ay.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${bx.toFixed(1)} ${by.toFixed(1)}`);
+        }
+
+        function tick() {
+            const k = 0.22;
+            const damp = 0.72;
+            vx = (vx + (targetX - x) * k) * damp;
+            vy = (vy + (targetY - y) * k) * damp;
+            x += vx;
+            y += vy;
+
+            cta.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)`;
+            updateTether();
+
+            if (Math.abs(targetX - x) > 0.2 || Math.abs(targetY - y) > 0.2 || Math.abs(vx) > 0.2 || Math.abs(vy) > 0.2) {
+                rafId = requestAnimationFrame(tick);
+            } else {
+                x = targetX;
+                y = targetY;
+                vx = 0;
+                vy = 0;
+                cta.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)`;
+                updateTether();
+                rafId = null;
+            }
+        }
+
+        function startLoop() {
+            if (!rafId) rafId = requestAnimationFrame(tick);
+        }
+
+        function dodgeFrom(clientX, clientY) {
+            if (isReady() || reducedMotion) return;
+            const rect = cta.getBoundingClientRect();
+            const bx = rect.left + rect.width / 2;
+            const by = rect.top + rect.height / 2;
+            let dx = bx - clientX;
+            let dy = by - clientY;
+            if (Math.hypot(dx, dy) < 1) {
+                const angle = Math.random() * Math.PI * 2;
+                dx = Math.cos(angle);
+                dy = Math.sin(angle);
+            }
+            const len = Math.hypot(dx, dy);
+            const maxX = Math.max(70, Math.min(130, dock.offsetWidth * 0.36));
+            const maxY = 85;
+            targetX = Math.max(-maxX, Math.min(maxX, (dx / len) * maxX));
+            targetY = Math.max(-maxY, Math.min(maxY, (dy / len) * maxY));
+            startLoop();
+        }
+
+        cta.addEventListener('pointerenter', (e) => dodgeFrom(e.clientX, e.clientY));
+        dock.addEventListener('pointermove', (e) => {
+            if (isReady() || reducedMotion) return;
+            const rect = cta.getBoundingClientRect();
+            const cx = rect.left + rect.width / 2;
+            const cy = rect.top + rect.height / 2;
+            if (Math.hypot(e.clientX - cx, e.clientY - cy) < Math.max(rect.width * 0.65, 95)) {
+                dodgeFrom(e.clientX, e.clientY);
+            }
+        });
+        dock.addEventListener('pointerleave', () => {
+            targetX = 0;
+            targetY = 0;
+            startLoop();
+        });
+
+        cta.addEventListener('click', (e) => {
+            if (!isReady()) {
+                e.preventDefault();
+                dodgeFrom(e.clientX || 0, e.clientY || 0);
+                if (!userInput.value.trim()) userInput.focus();
+                else passInput.focus();
+            }
+        });
+
+        loginForm.addEventListener('submit', (e) => {
+            if (!isReady()) {
+                e.preventDefault();
+                e.stopImmediatePropagation();
+                if (!userInput.value.trim()) userInput.focus();
+                else passInput.focus();
+            }
+        }, true);
+
+        [userInput, passInput].forEach((el) => {
+            el.addEventListener('input', syncState);
+            el.addEventListener('change', syncState);
+        });
+        window.addEventListener('resize', updateTether);
+        syncState();
+    })();
+    </script>
 </body>
 </html>
