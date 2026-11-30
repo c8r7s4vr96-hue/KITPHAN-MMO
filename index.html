@@ -706,71 +706,168 @@ html.kp-light #kp-shop-modal #kp-shop-delivery {background:#f4f5f7;color:#25252a
 #kp-shop-recipient-email:focus { outline:2px solid #a1a1aa; outline-offset:2px; }
 html.kp-light #kp-shop-recipient-email { background:#fff !important;color:#111827 !important;border-color:#d1d5db !important; }
 
-/* Impossible Login Button (Dock + SVG Tether + Dodge) */
+/* === IMPOSSIBLE LOGIN BUTTON (100% Facebook Reel) === */
+:root {
+  --kp-imp-accent: #a78bfa;
+  --kp-imp-accent-ink: #160f26;
+  --kp-imp-soft: #cfc9de;
+}
+@property --kp-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+#auth-screen .auth-glass-panel {
+  position: relative;
+  border-color: #3a3350 !important;
+  transition: border-color 0.5s ease;
+}
+#auth-screen .auth-glass-panel::before,
+#auth-screen .auth-glass-panel::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  padding: 2px;
+  border-radius: inherit;
+  background: conic-gradient(from var(--kp-angle),
+      transparent 0deg 90deg,
+      rgba(167, 139, 250, 0.6) 140deg,
+      #c4b5fd 168deg,
+      #ffffff 180deg,
+      transparent 181deg 270deg,
+      rgba(167, 139, 250, 0.6) 320deg,
+      #c4b5fd 348deg,
+      #ffffff 360deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: kp-border-spin 5s linear infinite;
+  pointer-events: none;
+}
+#auth-screen .auth-glass-panel::before {
+  inset: -3px;
+  padding: 5px;
+  filter: blur(8px);
+}
+#auth-screen .auth-glass-panel.kp-imp-success {
+  border-color: rgba(167, 139, 250, 0.7) !important;
+}
+#auth-screen .auth-glass-panel.kp-imp-success::before,
+#auth-screen .auth-glass-panel.kp-imp-success::after {
+  animation-duration: 1.4s;
+}
 .kp-dock {
-    position: relative;
-    width: 100%;
-    height: 48px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: visible;
-    z-index: 20;
+  position: relative;
+  height: 90px;
+  margin: 12px 0 4px;
+  background: #0d0c13;
+  border: 1px solid #2a2538;
+  border-radius: 999px;
+  box-shadow: inset 0 3px 14px rgba(0, 0, 0, 0.65);
 }
 .kp-socket {
-    position: absolute;
-    inset: 0;
-    border-radius: 0.75rem;
-    border: 1px dashed rgba(255, 255, 255, 0.18);
-    background: rgba(255, 255, 255, 0.03);
-    pointer-events: none;
-    transition: opacity 0.25s ease, border-color 0.25s ease;
-}
-.kp-dock.is-unlocked .kp-socket {
-    opacity: 0;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--w, 132px);
+  height: 50px;
+  translate: -50% -50%;
+  border: 1.5px dashed var(--kp-imp-accent);
+  border-radius: 999px;
+  opacity: 0;
+  pointer-events: none;
 }
 .kp-tether {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    overflow: visible;
-    pointer-events: none;
-    z-index: 1;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  opacity: 0;
+  filter: drop-shadow(0 0 6px rgba(167, 139, 250, 0.8));
 }
-.kp-tether path {
-    fill: none;
-    stroke: rgba(255, 255, 255, 0.45);
-    stroke-width: 2;
-    stroke-linecap: round;
-    stroke-dasharray: 4 4;
+.kp-tether line {
+  stroke: var(--kp-imp-accent);
+  stroke-width: 3;
+  stroke-linecap: round;
 }
-.kp-tether #kp-anchor {
-    fill: rgba(255, 255, 255, 0.65);
+.kp-tether circle {
+  fill: #0d0c13;
+  stroke: var(--kp-imp-accent);
+  stroke-width: 2;
 }
-.kp-dock .kp-cta {
-    position: relative;
-    z-index: 2;
-    will-change: transform;
-    user-select: none;
-    touch-action: manipulation;
+.kp-cta {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  min-width: 132px;
+  height: 50px;
+  padding: 0 34px;
+  background: #2a2636;
+  color: var(--kp-imp-soft);
+  border: 1px solid #39324c;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+  transform: translate(-50%, -50%);
+  transition: background 0.4s ease, color 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
+  will-change: transform;
 }
-.kp-dock.is-dodging .kp-cta {
-    cursor: not-allowed;
-    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+.kp-cta > * {
+  grid-area: 1 / 1;
 }
-html.kp-light .kp-socket {
-    border-color: rgba(16, 24, 40, 0.2);
-    background: rgba(16, 24, 40, 0.03);
+.kp-cta.ready {
+  background: var(--kp-imp-accent);
+  color: var(--kp-imp-accent-ink);
+  border-color: var(--kp-imp-accent);
+  box-shadow: 0 0 0 6px rgba(167, 139, 250, 0.12), 0 12px 40px rgba(167, 139, 250, 0.45);
 }
-html.kp-light .kp-tether path {
-    stroke: rgba(16, 24, 40, 0.45);
+.kp-cta.ready:hover {
+  box-shadow: 0 0 0 8px rgba(167, 139, 250, 0.16), 0 14px 48px rgba(167, 139, 250, 0.6);
 }
-html.kp-light .kp-tether #kp-anchor {
-    fill: rgba(16, 24, 40, 0.7);
+.kp-cta:focus-visible {
+  outline: 2px solid #f4f2fa;
+  outline-offset: 4px;
 }
-@media (prefers-reduced-motion: reduce) {
-    .kp-dock .kp-cta { transition: none !important; }
+.kp-cta .kp-cta-label {
+  transition: opacity 0.2s ease;
+}
+.kp-cta .kp-spinner {
+  width: 20px;
+  height: 20px;
+  border: 2.5px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  opacity: 0;
+}
+.kp-cta.loading .kp-cta-label {
+  opacity: 0;
+}
+.kp-cta.loading .kp-spinner {
+  opacity: 1;
+  animation: kp-imp-spin 0.7s linear infinite;
+}
+html.kp-light .kp-dock {
+  background: #eef0f6;
+  border-color: #d5d9e6;
+  box-shadow: inset 0 3px 12px rgba(16, 24, 40, 0.08);
+}
+html.kp-light .kp-tether circle {
+  fill: #eef0f6;
+}
+@keyframes kp-border-spin {
+  to { --kp-angle: 360deg; }
+}
+@keyframes kp-imp-spin {
+  to { rotate: 360deg; }
 }
 </style>
     <!-- KIT PHAN MMO — 3D Spatial Glassmorphism & Interactive Motion Styles -->
@@ -994,11 +1091,12 @@ html.kp-light .kp-tether #kp-anchor {
                     <div class="kp-dock" id="kp-dock">
                         <span class="kp-socket" id="kp-socket" aria-hidden="true"></span>
                         <svg class="kp-tether" id="kp-tether" aria-hidden="true">
-                            <path id="kp-tether-path" d=""></path>
-                            <circle id="kp-anchor" cx="0" cy="0" r="4"></circle>
+                            <line id="kp-tether-line" />
+                            <circle id="kp-anchor" r="4" />
                         </svg>
-                        <button type="submit" id="kp-cta" class="kp-cta w-full py-3 rounded-xl btn-white text-xs md:text-sm shadow-lg uppercase tracking-wider">
-                            <span id="kp-cta-label">ĐĂNG NHẬP NGAY</span>
+                        <button class="kp-cta" id="kp-cta" type="submit">
+                            <span class="kp-cta-label" id="kp-cta-label">ĐĂNG NHẬP</span>
+                            <span class="kp-spinner"></span>
                         </button>
                     </div>
 
@@ -4746,148 +4844,163 @@ html.kp-light .kp-tether #kp-anchor {
     <script src="kp-3d-motion.js" defer></script>
     <script>
     (function () {
-        const dock = document.getElementById('kp-dock');
-        const cta = document.getElementById('kp-cta');
-        const ctaLabel = document.getElementById('kp-cta-label');
-        const tetherPath = document.getElementById('kp-tether-path');
-        const anchor = document.getElementById('kp-anchor');
-        const userInput = document.getElementById('login-username');
-        const passInput = document.getElementById('login-password');
-        const loginForm = document.getElementById('form-login');
-        if (!dock || !cta || !tetherPath || !anchor || !userInput || !passInput || !loginForm) return;
+        const $ = (id) => document.getElementById(id);
+        const dock = $('kp-dock');
+        const cta = $('kp-cta');
+        const ctaLabel = $('kp-cta-label');
+        const socket = $('kp-socket');
+        const tether = $('kp-tether');
+        const line = $('kp-tether-line');
+        const anchor = $('kp-anchor');
+        const userInput = $('login-username');
+        const passInput = $('login-password');
+        const loginForm = $('form-login');
+        if (!dock || !cta || !socket || !tether || !line || !anchor || !userInput || !passInput || !loginForm) return;
 
-        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        let x = 0, y = 0, vx = 0, vy = 0, targetX = 0, targetY = 0;
-        let rafId = null;
+        const finePointer = matchMedia('(pointer: fine)').matches;
+        const valid = { user: false, pass: false };
+        const clamp = (v, min, max) => Math.min(Math.max(v, min), max);
+        const validCount = () => valid.user + valid.pass;
 
-        function isReady() {
-            return userInput.value.trim().length > 0 && passInput.value.length > 0;
+        function check() {
+            const u = userInput.value.trim();
+            valid.user = u.includes('@') ? /^\S+@\S+\.\S{2,}$/.test(u) : u.length >= 3;
+            valid.pass = passInput.value.length >= 6;
+            cta.classList.toggle('ready', validCount() === 2);
         }
 
-        function syncState() {
-            const ready = isReady();
-            dock.classList.toggle('is-unlocked', ready);
-            dock.classList.toggle('is-dodging', !ready);
-            if (ctaLabel) {
-                ctaLabel.textContent = ready ? 'ĐĂNG NHẬP NGAY' : 'NHẬP ĐỦ THÔNG TIN';
-            }
-            if (ready) {
-                targetX = 0;
-                targetY = 0;
-            }
-            startLoop();
-        }
-
-        function updateTether() {
-            const w = dock.offsetWidth;
-            const h = dock.offsetHeight;
-            const ax = w / 2;
-            const ay = h / 2;
-            anchor.setAttribute('cx', ax.toFixed(1));
-            anchor.setAttribute('cy', ay.toFixed(1));
-
-            const dist = Math.hypot(x, y);
-            if (dist < 1.5) {
-                tetherPath.setAttribute('d', '');
-                anchor.style.opacity = '0';
-                return;
-            }
-            anchor.style.opacity = '1';
-            const bx = ax + x;
-            const by = ay + y;
-            const cx = ax + x * 0.5;
-            const cy = ay + y * 0.5 + Math.min(24, dist * 0.2);
-            tetherPath.setAttribute('d', `M ${ax.toFixed(1)} ${ay.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${bx.toFixed(1)} ${by.toFixed(1)}`);
-        }
-
-        function tick() {
-            const k = 0.22;
-            const damp = 0.72;
-            vx = (vx + (targetX - x) * k) * damp;
-            vy = (vy + (targetY - y) * k) * damp;
-            x += vx;
-            y += vy;
-
-            cta.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)`;
-            updateTether();
-
-            if (Math.abs(targetX - x) > 0.2 || Math.abs(targetY - y) > 0.2 || Math.abs(vx) > 0.2 || Math.abs(vy) > 0.2) {
-                rafId = requestAnimationFrame(tick);
-            } else {
-                x = targetX;
-                y = targetY;
-                vx = 0;
-                vy = 0;
-                cta.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)`;
-                updateTether();
-                rafId = null;
-            }
-        }
-
-        function startLoop() {
-            if (!rafId) rafId = requestAnimationFrame(tick);
-        }
-
-        function dodgeFrom(clientX, clientY) {
-            if (isReady() || reducedMotion) return;
-            const rect = cta.getBoundingClientRect();
-            const bx = rect.left + rect.width / 2;
-            const by = rect.top + rect.height / 2;
-            let dx = bx - clientX;
-            let dy = by - clientY;
-            if (Math.hypot(dx, dy) < 1) {
-                const angle = Math.random() * Math.PI * 2;
-                dx = Math.cos(angle);
-                dy = Math.sin(angle);
-            }
-            const len = Math.hypot(dx, dy);
-            const maxX = Math.max(70, Math.min(130, dock.offsetWidth * 0.36));
-            const maxY = 85;
-            targetX = Math.max(-maxX, Math.min(maxX, (dx / len) * maxX));
-            targetY = Math.max(-maxY, Math.min(maxY, (dy / len) * maxY));
-            startLoop();
-        }
-
-        cta.addEventListener('pointerenter', (e) => dodgeFrom(e.clientX, e.clientY));
-        dock.addEventListener('pointermove', (e) => {
-            if (isReady() || reducedMotion) return;
-            const rect = cta.getBoundingClientRect();
-            const cx = rect.left + rect.width / 2;
-            const cy = rect.top + rect.height / 2;
-            if (Math.hypot(e.clientX - cx, e.clientY - cy) < Math.max(rect.width * 0.65, 95)) {
-                dodgeFrom(e.clientX, e.clientY);
-            }
-        });
-        dock.addEventListener('pointerleave', () => {
-            targetX = 0;
-            targetY = 0;
-            startLoop();
+        [userInput, passInput].forEach((el) => {
+            el.addEventListener('input', check);
+            el.addEventListener('change', check);
         });
 
-        cta.addEventListener('click', (e) => {
-            if (!isReady()) {
+        // Khi form chưa nhập đủ hợp lệ, chuột không thể bấm được nút
+        cta.addEventListener('pointerdown', (e) => {
+            if (finePointer && e.pointerType === 'mouse' && validCount() < 2) {
                 e.preventDefault();
-                dodgeFrom(e.clientX || 0, e.clientY || 0);
-                if (!userInput.value.trim()) userInput.focus();
-                else passInput.focus();
+                escape();
             }
+        });
+        cta.addEventListener('click', (e) => {
+            if (finePointer && e.detail > 0 && validCount() < 2) e.preventDefault();
         });
 
         loginForm.addEventListener('submit', (e) => {
-            if (!isReady()) {
+            if (validCount() < 2) {
                 e.preventDefault();
                 e.stopImmediatePropagation();
-                if (!userInput.value.trim()) userInput.focus();
-                else passInput.focus();
+                (valid.user ? passInput : userInput).focus();
+                return;
             }
+            cta.classList.add('loading');
+            setTimeout(() => cta.classList.remove('loading'), 2000);
         }, true);
 
-        [userInput, passInput].forEach((el) => {
-            el.addEventListener('input', syncState);
-            el.addEventListener('change', syncState);
+        const pos = { x: 0, y: 0 };
+        const vel = { x: 0, y: 0 };
+        const target = { x: 0, y: 0 };
+        let tilt = 0;
+        let mouse = null;
+        let lastEscape = 0;
+        let lastTime = performance.now();
+
+        addEventListener('pointermove', (e) => {
+            if (e.pointerType === 'mouse') mouse = { x: e.clientX, y: e.clientY };
         });
-        window.addEventListener('resize', updateTether);
-        syncState();
+        document.documentElement.addEventListener('pointerleave', () => (mouse = null));
+
+        function limits() {
+            const d = dock.getBoundingClientRect();
+            return {
+                d,
+                maxX: Math.max(0, (d.width - cta.offsetWidth) / 2 - 8),
+                maxY: Math.max(0, (d.height - cta.offsetHeight) / 2 - 6),
+            };
+        }
+
+        // Bị dồn vào góc -> phóng sang phía đối diện trong dock
+        function escape() {
+            const { maxX } = limits();
+            target.x = pos.x > 0 ? -maxX : maxX;
+            lastEscape = performance.now();
+        }
+
+        function frame(now) {
+            const f = clamp((now - lastTime) / 16.667, 0, 2);
+            lastTime = Math.max(lastTime, now);
+
+            const n = validCount();
+            const calm = n === 2 || cta.classList.contains('loading') || !finePointer;
+            const { d, maxX, maxY } = limits();
+            let near = false;
+
+            if (!calm && mouse && d.width > 0) {
+                const dx = d.left + d.width / 2 + pos.x - mouse.x;
+                const dy = d.top + d.height / 2 + pos.y - mouse.y;
+                const dist = Math.hypot(dx, dy) || 0.001;
+                const R = n === 0 ? 160 : 120;
+                const power = n === 0 ? 14 : 5;
+
+                if (dist < R) {
+                    near = true;
+                    const t = (R - dist) / R;
+                    const push = t * t * (3 - 2 * t);
+                    target.x += (dx / dist) * push * power * f;
+                    target.y += (dy / dist) * push * power * 0.4 * f;
+
+                    const cx = clamp(target.x, -maxX, maxX);
+                    if (cx !== target.x && dist < R * 0.6 && now - lastEscape > 700) escape();
+                    else target.x = cx;
+                }
+            }
+
+            target.x = clamp(target.x, -maxX, maxX);
+            target.y = clamp(target.y, -maxY, maxY);
+
+            if (!near) {
+                const pull = 1 - Math.pow(1 - (calm ? 0.1 : 0.02), f);
+                target.x -= target.x * pull;
+                target.y -= target.y * pull;
+            }
+
+            // Vật lý lò xo + giới hạn tốc độ
+            const stiffness = calm ? 0.07 : n === 0 ? 0.09 : 0.045;
+            const damping = Math.pow(calm ? 0.74 : 0.8, f);
+            vel.x = (vel.x + (target.x - pos.x) * stiffness * f) * damping;
+            vel.y = (vel.y + (target.y - pos.y) * stiffness * f) * damping;
+
+            const speed = Math.hypot(vel.x, vel.y);
+            if (speed > 11) {
+                vel.x *= 11 / speed;
+                vel.y *= 11 / speed;
+            }
+
+            pos.x = clamp(pos.x + vel.x * f, -maxX, maxX);
+            pos.y = clamp(pos.y + vel.y * f, -maxY, maxY);
+
+            const lean = clamp(vel.x * 1.6, -10, 10);
+            tilt = clamp(tilt + (lean - tilt) * (1 - Math.pow(0.85, f)), -10, 10);
+            cta.style.transform = `translate(-50%, -50%) translate(${pos.x.toFixed(2)}px, ${pos.y.toFixed(2)}px) rotate(${tilt.toFixed(2)}deg)`;
+
+            // Dây nối SVG từ tâm socket tới nút
+            const show = clamp((Math.hypot(pos.x, pos.y) - 6) / 40, 0, 1);
+            const cx = d.width / 2;
+            const cy = d.height / 2;
+            line.setAttribute('x1', cx);
+            line.setAttribute('y1', cy);
+            line.setAttribute('x2', cx + pos.x);
+            line.setAttribute('y2', cy + pos.y);
+            anchor.setAttribute('cx', cx);
+            anchor.setAttribute('cy', cy);
+            tether.style.opacity = show;
+            socket.style.opacity = show * 0.9;
+            socket.style.setProperty('--w', cta.offsetWidth + 'px');
+
+            requestAnimationFrame(frame);
+        }
+
+        check();
+        requestAnimationFrame(frame);
     })();
     </script>
 </body>
