@@ -870,8 +870,6 @@ html.kp-light .kp-tether circle {
   to { rotate: 360deg; }
 }
 </style>
-    <!-- KIT PHAN MMO — 3D Spatial Glassmorphism & Interactive Motion Styles -->
-    <link rel="stylesheet" href="kp-3d-styles.css">
 </head>
 <body class="bg-black text-zinc-100 antialiased min-h-screen flex flex-col selection:bg-white selection:text-black">
 
@@ -1274,20 +1272,8 @@ html.kp-light .kp-tether circle {
                         <span>Dịch vụ Locket</span>
                     </a>
                     
-                    <a href="#facebook" data-tab="order" data-platform="facebook" class="nav-link flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium text-zinc-400 hover:text-white hover:bg-zinc-900/60 transition-all">
-                        <i class="fa-brands fa-facebook w-4 text-center"></i>
-                        <span>Dịch vụ Facebook</span>
-                    </a>
 
-                    <a href="#tiktok" data-tab="order" data-platform="tiktok" class="nav-link flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium text-zinc-400 hover:text-white hover:bg-zinc-900/60 transition-all">
-                        <i class="fa-brands fa-tiktok w-4 text-center"></i>
-                        <span>Dịch vụ TikTok</span>
-                    </a>
 
-                    <a href="#instagram" data-tab="order" data-platform="instagram" class="nav-link flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium text-zinc-400 hover:text-white hover:bg-zinc-900/60 transition-all">
-                        <i class="fa-brands fa-instagram w-4 text-center"></i>
-                        <span>Dịch vụ Instagram</span>
-                    </a>
 
                     <div class="pt-3 pb-1 px-3 text-[9px] font-extrabold text-zinc-500 uppercase tracking-widest">Kho Premium</div>
                     <a href="#shop" data-tab="shop" class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-semibold text-zinc-300 hover:text-white hover:bg-zinc-900/60 transition-all">
@@ -1584,29 +1570,8 @@ html.kp-light .kp-tether circle {
                                 <p class="text-[11px] text-zinc-500 mt-0.5">Xem danh mục gói Locket</p>
                             </div>
 
-                            <div onclick="switchTab('order', 'facebook')" class="mono-glass p-4 rounded-xl cursor-pointer hover:border-white transition group">
-                                <div class="w-10 h-10 rounded-lg bg-zinc-900 border border-zinc-800 text-white flex items-center justify-center text-lg mb-2 group-hover:scale-110 transition-transform">
-                                    <i class="fa-brands fa-facebook"></i>
-                                </div>
-                                <h3 class="font-bold text-sm text-white group-hover:underline">Facebook</h3>
-                                <p class="text-[11px] text-zinc-500 mt-0.5">Dame acc, mở khóa 180d</p>
-                            </div>
 
-                            <div onclick="switchTab('order', 'tiktok')" class="mono-glass p-4 rounded-xl cursor-pointer hover:border-white transition group">
-                                <div class="w-10 h-10 rounded-lg bg-zinc-900 border border-zinc-800 text-white flex items-center justify-center text-lg mb-2 group-hover:scale-110 transition-transform">
-                                    <i class="fa-brands fa-tiktok"></i>
-                                </div>
-                                <h3 class="font-bold text-sm text-white group-hover:underline">TikTok</h3>
-                                <p class="text-[11px] text-zinc-500 mt-0.5">Dame tài khoản, live</p>
-                            </div>
 
-                            <div onclick="switchTab('order', 'instagram')" class="mono-glass p-4 rounded-xl cursor-pointer hover:border-white transition group">
-                                <div class="w-10 h-10 rounded-lg bg-zinc-900 border border-zinc-800 text-white flex items-center justify-center text-lg mb-2 group-hover:scale-110 transition-transform">
-                                    <i class="fa-brands fa-instagram"></i>
-                                </div>
-                                <h3 class="font-bold text-sm text-white group-hover:underline">Instagram</h3>
-                                <p class="text-[11px] text-zinc-500 mt-0.5">Dame IG, mở khóa</p>
-                            </div>
                         </div>
                     </div>
 
@@ -1697,15 +1662,6 @@ html.kp-light .kp-tether circle {
                     <div class="flex items-center gap-2 border-b border-zinc-800 pb-3 overflow-x-auto custom-scrollbar">
                         <button onclick="selectPlatform('locket')" id="platform-btn-locket" class="platform-tab flex-shrink-0 flex items-center gap-2 px-5 py-2.5 rounded-xl font-extrabold text-xs uppercase tracking-wider transition active:scale-95 bg-zinc-900 text-zinc-400 border border-zinc-800">
                             <i class="fa-solid fa-heart"></i> Locket
-                        </button>
-                        <button onclick="selectPlatform('facebook')" id="platform-btn-facebook" class="platform-tab flex-shrink-0 flex items-center gap-2 px-5 py-2.5 rounded-xl font-extrabold text-xs uppercase tracking-wider transition active:scale-95 bg-zinc-900 text-zinc-400 border border-zinc-800">
-                            <i class="fa-brands fa-facebook"></i> Facebook
-                        </button>
-                        <button onclick="selectPlatform('tiktok')" id="platform-btn-tiktok" class="platform-tab flex-shrink-0 flex items-center gap-2 px-5 py-2.5 rounded-xl font-extrabold text-xs uppercase tracking-wider transition active:scale-95 bg-zinc-900 text-zinc-400 border border-zinc-800">
-                            <i class="fa-brands fa-tiktok"></i> TikTok
-                        </button>
-                        <button onclick="selectPlatform('instagram')" id="platform-btn-instagram" class="platform-tab flex-shrink-0 flex items-center gap-2 px-5 py-2.5 rounded-xl font-extrabold text-xs uppercase tracking-wider transition active:scale-95 bg-zinc-900 text-zinc-400 border border-zinc-800">
-                            <i class="fa-brands fa-instagram"></i> Instagram
                         </button>
                     </div>
 
@@ -1810,7 +1766,7 @@ html.kp-light .kp-tether circle {
                             <div id="service-order-form" class="mono-glass rounded-2xl p-6 border border-zinc-800 space-y-5">
                                 <div class="flex items-center justify-between border-b border-zinc-800 pb-4">
                                     <div>
-                                        <h2 class="text-lg font-black text-white uppercase tracking-wider" id="order-form-title">Tạo Đơn Dịch Vụ Facebook</h2>
+                                        <h2 class="text-lg font-black text-white uppercase tracking-wider" id="order-form-title">Tạo Đơn Dịch Vụ</h2>
                                         <p class="text-xs text-zinc-500">Tự động xử lý 24/7</p>
                                     </div>
                                     <span id="platform-badge" class="px-3 py-1 bg-zinc-900 text-zinc-200 border border-zinc-700 rounded-full text-[10px] font-mono font-bold uppercase">Facebook</span>
@@ -2192,136 +2148,6 @@ html.kp-light .kp-tether circle {
                         servers: []
                     }
                 ]
-            },
-            tiktok: {
-                name: 'TikTok',
-                badgeClass: 'bg-zinc-900 text-zinc-200 border-zinc-700',
-                categories: [
-                    {
-                        id: 'tt_dame_acc',
-                        name: '💥 Dame Tài Khoản TikTok',
-                        targetLabel: 'Link Profile TikTok (@username)',
-                        servers: [
-                            { id: 'tt1', name: '💥 Dame Tài Khoản TikTok', price: 1000000, min: 1, max: 5, speed: '12h - 24h', warranty: 'Bảo hành thành công' }
-                        ]
-                    },
-                    {
-                        id: 'tt_dame_live',
-                        name: '📡 Dame Live TikTok',
-                        targetLabel: 'Link Live TikTok / Channel',
-                        servers: [
-                            { id: 'tt2', name: '📡 Dame Live TikTok', price: 300000, min: 1, max: 5, speed: '1h - 6h', warranty: 'Bảo hành thành công' }
-                        ]
-                    },
-                    {
-                        id: 'tt_unlock_age',
-                        name: '🔞 Mở Giới Hạn Độ Tuổi TikTok',
-                        targetLabel: 'Link Profile TikTok / Username',
-                        servers: [
-                            { id: 'tt3', name: '🔞 Mở Giới Hạn Độ Tuổi TikTok', price: 250000, min: 1, max: 10, speed: '1h - 24h', warranty: 'Bảo hành thành công' }
-                        ]
-                    },
-                    {
-                        id: 'tt_tut_age',
-                        name: '🔞 Tut mở giới hạn độ tuổi tiktok',
-                        targetLabel: 'Tài khoản nhận tut / Email',
-                        servers: [
-                            { id: 'tt4', name: '🔞 Tut mở giới hạn độ tuổi tiktok', price: 100000, min: 1, max: 10, speed: 'Tự động / Gửi ngay', warranty: 'Tài liệu hướng dẫn' }
-                        ]
-                    }
-                ]
-            },
-            facebook: {
-                name: 'Facebook',
-                badgeClass: 'bg-zinc-900 text-zinc-200 border-zinc-700',
-                categories: [
-                    {
-                        id: 'fb_unban_180',
-                        name: '🔓 Mở Đình Chỉ 180 Ngày Facebook',
-                        targetLabel: 'Link hoặc UID Tài Khoản Facebook',
-                        servers: [
-                            { id: 'fb1', name: '🔓 Mở Đình Chỉ 180 Ngày Facebook', price: 500000, min: 1, max: 10, speed: '1 - 30 ngày', warranty: 'Bảo hành hoàn tiền' }
-                        ]
-                    },
-                    {
-                        id: 'fb_unban_forever',
-                        name: '🚫 Mở Vô Hiệu Hóa Vĩnh Viễn Facebook',
-                        targetLabel: 'Link hoặc UID Tài Khoản Facebook',
-                        servers: [
-                            { id: 'fb2', name: '🚫 Mở Vô Hiệu Hóa Vĩnh Viễn Facebook', price: 3000000, min: 1, max: 5, speed: '1 - 7 ngày', warranty: 'Bảo hành thành công' }
-                        ]
-                    },
-                    {
-                        id: 'fb_xmdt',
-                        name: '🪪 Mở Xác Thực Danh Tính Facebook',
-                        targetLabel: 'Link hoặc UID Tài Khoản Facebook',
-                        servers: [
-                            { id: 'fb3', name: '🪪 Mở Xác Thực Danh Tính Facebook', price: 400000, min: 1, max: 10, speed: '1h - 24h', warranty: 'Bảo hành 30 ngày' }
-                        ]
-                    },
-                    {
-                        id: 'fb_dame_acc',
-                        name: '💥 Dame acc Facebook',
-                        targetLabel: 'Link Profile Facebook cần dame',
-                        servers: [
-                            { id: 'fb4', name: '💥 Dame acc Facebook', price: 600000, min: 1, max: 5, speed: '12h - 24h', warranty: 'Bảo hành thành công' }
-                        ]
-                    },
-                    {
-                        id: 'fb_course_fake_id',
-                        name: '🎓 Khóa Học Fake Giấy Dùng Để XMDT & Mở Đình Chỉ fb',
-                        targetLabel: 'Email / Telegram nhận khóa học',
-                        servers: [
-                            { id: 'fb5', name: '🎓 Khóa Học Fake Giấy Dùng Để XMDT & Mở Đình Chỉ fb', price: 450000, min: 1, max: 10, speed: 'Tự động / Gửi ngay', warranty: 'Học trọn đời' }
-                        ]
-                    },
-                    {
-                        id: 'fb_phoi_xmdt',
-                        name: '📜 Phôi Xác Minh Danh Tính fb',
-                        targetLabel: 'Email / Telegram nhận phôi',
-                        servers: [
-                            { id: 'fb6', name: '📜 Phôi Xác Minh Danh Tính fb', price: 200000, min: 1, max: 10, speed: 'Tự động / Gửi ngay', warranty: 'Cập nhật trọn đời' }
-                        ]
-                    },
-                    {
-                        id: 'fb_tut_chat_faq',
-                        name: '📜 TUT CHAT FAQ',
-                        targetLabel: 'Email / Telegram nhận TUT',
-                        servers: [
-                            { id: 'fb7', name: '📜 TUT CHAT FAQ', price: 600000, min: 1, max: 10, speed: 'Tự động / Gửi ngay', warranty: 'Hỗ trợ cập nhật' }
-                        ]
-                    }
-                ]
-            },
-            instagram: {
-                name: 'Instagram',
-                badgeClass: 'bg-zinc-900 text-zinc-200 border-zinc-700',
-                categories: [
-                    {
-                        id: 'ig_unban_180',
-                        name: '🔓 Mở Đình Chỉ 180 Ngày Instagram',
-                        targetLabel: 'Link Profile Instagram / Username',
-                        servers: [
-                            { id: 'ig1', name: '🔓 Mở Đình Chỉ 180 Ngày Instagram', price: 500000, min: 1, max: 10, speed: '24h - 48h', warranty: 'Bảo hành hoàn tiền' }
-                        ]
-                    },
-                    {
-                        id: 'ig_unban_forever',
-                        name: '🚫 Mở Vô Hiệu Hóa Vĩnh Viễn Instagram',
-                        targetLabel: 'Link Profile Instagram / Username',
-                        servers: [
-                            { id: 'ig2', name: '🚫 Mở Vô Hiệu Hóa Vĩnh Viễn Instagram', price: 3000000, min: 1, max: 5, speed: '1 - 7 ngày', warranty: 'Bảo hành thành công' }
-                        ]
-                    },
-                    {
-                        id: 'ig_dame',
-                        name: '💥 Dame Instagram',
-                        targetLabel: 'Link Profile Instagram cần dame',
-                        servers: [
-                            { id: 'ig3', name: '💥 Dame Instagram', price: 250000, min: 1, max: 5, speed: '12h - 24h', warranty: 'Bảo hành thành công' }
-                        ]
-                    }
-                ]
             }
         };
 
@@ -2332,7 +2158,7 @@ html.kp-light .kp-tether circle {
         let globalTicketsList = [];
         let previousOrderCount = null;
         let previousBalance = null;
-        let currentPlatform = 'facebook';
+        let currentPlatform = 'locket';
         let currentSelectedServer = null;
 
         let generatedOtpCode = null;
@@ -2968,7 +2794,7 @@ html.kp-light .kp-tether circle {
             const adminSection=document.getElementById('admin-nav-section');
             adminSection.classList.toggle('hidden',!currentUser.isMainAdmin);
             syncUserDataToUI();renderOrdersTables();renderDepositHistoryTable();renderAdminTicketsTable();
-            selectPlatform('facebook');generateBankQR();
+            selectPlatform('locket');generateBankQR();
         }
 
                 async function handleLogout() {
@@ -3283,6 +3109,8 @@ html.kp-light .kp-tether circle {
         }
 
         function selectPlatform(platformKey) {
+            // Danh mục chỉ còn Locket; liên kết/bookmark cũ tới nền tảng đã gỡ rơi về Locket.
+            if (!SMM_SERVICES_DATA[platformKey]) platformKey = 'locket';
             currentPlatform = platformKey;
             const platformData = SMM_SERVICES_DATA[platformKey];
 
@@ -3693,7 +3521,7 @@ html.kp-light .kp-tether circle {
         function syncNavigation(tabId,platform) {
             const nav=[...document.querySelectorAll('#sidebar .nav-link')];
             const chosen=nav.find(el => el.dataset.tab===tabId &&
-                (tabId!=='order' || el.dataset.platform===(platform || (typeof currentPlatform !== 'undefined' ? currentPlatform : 'facebook'))))
+                (tabId!=='order' || el.dataset.platform===(platform || (typeof currentPlatform !== 'undefined' ? currentPlatform : 'locket'))))
                 || nav.find(el => el.dataset.tab===tabId);
             nav.forEach(el=>el.classList.toggle('kp-nav-current',el===chosen));
         }
@@ -4838,10 +4666,6 @@ html.kp-light .kp-tether circle {
     refreshOaselDashboard();
 })();
 </script>
-    <!-- KIT PHAN MMO — WebGL Three.js 3D Engine & Spring Physics Motion -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
-    <script src="kp-3d-scene.js" defer></script>
-    <script src="kp-3d-motion.js" defer></script>
     <script>
     (function () {
         const $ = (id) => document.getElementById(id);

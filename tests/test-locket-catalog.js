@@ -41,7 +41,7 @@ async function check(file) {
   let now = 10_000_000, requests = 0, resolveResponse;
   const context = vm.createContext({
     document: { getElementById, createElement: () => new Element(), querySelectorAll: () => [] },
-    SMM_SERVICES_DATA: { locket: {}, facebook: { name: 'Facebook', categories: [] } },
+    SMM_SERVICES_DATA: { locket: {} },
     updateServiceServers() {},
     Date: { now: () => now }, AbortController, setTimeout, clearTimeout,
     fetch(url, options) {
@@ -64,14 +64,14 @@ async function check(file) {
     resolveResponse({ ok, json: async () => ({ ok: true, packages }) });
     await pending;
   }
-  context.selectPlatform('facebook');
+  // Facebook/TikTok/Instagram were removed from the catalogue: old links fall back to Locket.
   assert.equal(requests, 0);
-  for (const platform of ['locket', 'facebook', 'locket']) {
+  for (const platform of ['facebook', 'locket', 'tiktok']) {
     context.selectPlatform(platform);
-    const locked = platform === 'locket';
-    assert.equal(getElementById('submit-order-btn').disabled, locked);
-    assert.equal(getElementById('locket-info-section').classes.has('hidden'), !locked);
-    assert.equal(getElementById('service-order-form').classes.has('hidden'), locked);
+    assert.equal(context.currentPlatform, 'locket');
+    assert.equal(getElementById('submit-order-btn').disabled, true);
+    assert.equal(getElementById('locket-info-section').classes.has('hidden'), false);
+    assert.equal(getElementById('service-order-form').classes.has('hidden'), true);
   }
   assert.equal(requests, 1);
   assert.match(status.textContent, /Đang tải/);
