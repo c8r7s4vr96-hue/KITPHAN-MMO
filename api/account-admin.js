@@ -73,52 +73,61 @@ module.exports=async(req,res)=>{
     if(!userSnap.exists())throw error('Không tìm thấy tài khoản @'+username,404);
     const userData=userSnap.val()||{};
 
-    const uid=userData.authUid||(await db.ref('auth_username_uids/'+username).once('value')).val()||null;
+    // Tìm Firebase Auth UID của khách (qua authUid, auth_username_uids hoặc email)
+    let uid=userData.authUid||(await db.ref('auth_username_uids/'+username).once('value')).val()||null;
+    if(!uid && userData.email){
+      try{
+        const authUser=await ctx.sdk.auth().getUserByEmail(String(userData.email).trim());
+        uid=authUser?.uid||null;
+      }catch(_){}
+    }
+
     const delta=type==='ADD'?amt:-amt;
     const ts=now();
-    let newWalletBalance=null;
+    let newLiveBalance=null;
 
+    // 1. Cộng/trừ trực tiếp vào ví thật (live_deposits_v1/accounts/{uid})
     if(uid){
-      const walletRef=db.ref('wallet_accounts/'+uid);
-      const walletTx=await walletRef.transaction(w=>{
-        const current=w||{
-          uid,username,currency:'VND',availableVnd:0,heldVnd:0,
-          status:'active',version:1,paymentEnabled:true,createdAt:ts
-        };
+      const liveRef=db.ref('live_deposits_v1/accounts/'+uid);
+      const liveTx=await liveRef.transaction(acc=>{
+        const current=acc||{uid,username,availableVnd:0,totalDepositedVnd:0};
         const curAvail=Number(current.availableVnd)||0;
+        const curTotal=Number(current.totalDepositedVnd)||0;
         if(curAvail+delta<0)return undefined;
         return {
           ...current,
+          uid,
+          username,
           availableVnd:curAvail+delta,
-          status:current.status==='locked'?'active':(current.status||'active'),
-          paymentEnabled:true,
-          updatedAt:ts
+          totalDepositedVnd:type==='ADD'?(curTotal+amt):curTotal
         };
       },undefined,false);
 
-      if(!walletTx.committed)throw error('Số dư ví thật không đủ để trừ.',409);
-      newWalletBalance=walletTx.snapshot.val().availableVnd;
+      if(!liveTx.committed)throw error('Số dư ví thật không đủ để trừ.',409);
+      newLiveBalance=liveTx.snapshot.val().availableVnd;
 
-      await db.ref(`wallet_ledger/${uid}/${reqId}`).set({
-        id:reqId,
+      // Ghi lịch sử sổ cái vào live_deposits_v1/ledger
+      await db.ref('live_deposits_v1/ledger/'+reqId).set({
         uid,
         username,
-        type:type==='ADD'?'admin_credit':'admin_debit',
-        deltaVnd:delta,
-        availableAfterVnd:newWalletBalance,
-        heldAfterVnd:Number(walletTx.snapshot.val().heldVnd)||0,
-        status:'completed',
+        code:'ADMIN_ADJUST',
+        amountVnd:delta,
+        availableAfterVnd:newLiveBalance,
+        transactionId:reqId,
         note:reason,
         createdBy:ctx.uid,
         createdAt:ts
       });
     }
 
+    // 2. Đồng bộ hiển thị ở bảng users/{username}/balance
     const legacyTx=await db.ref(`users/${username}/balance`).transaction(b=>{
+      if(newLiveBalance!==null)return newLiveBalance;
       const cur=Number(b)||0;
       if(cur+delta<0)return undefined;
       return cur+delta;
     },undefined,false);
+
     if(!legacyTx.committed && !uid)throw error('Số dư không đủ để trừ.',409);
 
     return res.json({
@@ -126,8 +135,8 @@ module.exports=async(req,res)=>{
       username,
       type,
       amount:amt,
-      availableVnd:newWalletBalance,
-      balance:legacyTx.committed?legacyTx.snapshot.val():null
+      availableVnd:newLiveBalance,
+      balance:legacyTx.committed?legacyTx.snapshot.val():newLiveBalance
     });
   }
   if(action==='complete_old_order'){
