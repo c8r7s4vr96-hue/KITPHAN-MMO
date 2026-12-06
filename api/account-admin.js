@@ -12,7 +12,7 @@ module.exports=async(req,res)=>{
   if(req.method==='GET'){
     const raw=(await db.ref('account_migration_requests').limitToLast(100).once('value')).val()||{};
     return res.status(200).json({ok:true,pending:Object.values(raw).filter(v=>v?.status==='pending').map(v=>({uid:v.uid,username:v.username,email:v.email,requestedAt:v.requestedAt})),
-      walletChangesEnabled:false});
+      walletChangesEnabled:true});
   }
   const action=String(req.body?.action||'');
   if(action==='approve_migration'||action==='reject_migration'){
@@ -35,11 +35,6 @@ module.exports=async(req,res)=>{
     const uidClaim=db.ref('auth_username_uids/'+username);
     const claim=await uidClaim.transaction(v=>v===null||v===uid?uid:undefined,undefined,false);
     if(!claim.committed)throw error('Tài khoản đã liên kết với UID khác.',409);
-    // Firebase RTDB transactions can initially receive `null` even when a record exists.
-    // The previous whole-record transaction aborted on that first `null` value,
-    // leaving auth_username_uids claimed but the migration still pending.
-    // We already exclusively reserved the username above. Recheck the record and
-    // UID binding, then apply all dependent fields in ONE atomic multi-path update.
     const latest=(await recordRef.once('value')).val();
     if(!latest || (latest.authUid && latest.authUid!==uid) ||
        String(latest.email||'').trim().toLowerCase()!==String(email).trim().toLowerCase() ||
@@ -53,7 +48,7 @@ module.exports=async(req,res)=>{
     await db.ref().update({
       [`users/${username}/authUid`]:uid,
       [`users/${username}/migratedAt`]:reviewedAt,
-      [`users/${username}/password`]:null, // Remove plaintext password without replacing the wallet/profile.
+      [`users/${username}/password`]:null,
       [`auth_bindings/${uid}`]:{username,linkedAt:reviewedAt,kind:'approved_legacy',approvedBy:ctx.uid},
       [`account_migration_requests/${uid}/status`]:'approved',
       [`account_migration_requests/${uid}/reviewedBy`]:ctx.uid,
@@ -62,8 +57,78 @@ module.exports=async(req,res)=>{
     return res.json({ok:true,status:'approved',username});
   }
   if(action==='adjust_wallet'){
-    // V5.2.1 permanent guard: do not modify users.balance from the legacy admin action.
-    throw error('Ví cũ đang bị cách ly, không được cộng/trừ tiền vào users.balance. Cần API ví thật dựa trên wallet_accounts + ledger.',423);
+    const username=String(req.body?.username||'').trim().toLowerCase();
+    const type=String(req.body?.type||'').toUpperCase();
+    const amt=Number(req.body?.amount);
+    const reason=String(req.body?.reason||'').trim()||'Admin điều chỉnh số dư trực tiếp';
+    const reqId=REQ.test(String(req.body?.requestId||''))
+      ? String(req.body.requestId)
+      : 'adj_'+now()+'_'+crypto.randomBytes(4).toString('hex');
+
+    if(!USERNAME.test(username))throw error('Tên tài khoản không hợp lệ.',400);
+    if(type!=='ADD'&&type!=='SUB')throw error('Loại thao tác phải là ADD hoặc SUB.',400);
+    if(!Number.isSafeInteger(amt)||amt<=0||amt>1000000000)throw error('Số tiền không hợp lệ.',400);
+
+    const userSnap=await db.ref('users/'+username).once('value');
+    if(!userSnap.exists())throw error('Không tìm thấy tài khoản @'+username,404);
+    const userData=userSnap.val()||{};
+
+    const uid=userData.authUid||(await db.ref('auth_username_uids/'+username).once('value')).val()||null;
+    const delta=type==='ADD'?amt:-amt;
+    const ts=now();
+    let newWalletBalance=null;
+
+    if(uid){
+      const walletRef=db.ref('wallet_accounts/'+uid);
+      const walletTx=await walletRef.transaction(w=>{
+        const current=w||{
+          uid,username,currency:'VND',availableVnd:0,heldVnd:0,
+          status:'active',version:1,paymentEnabled:true,createdAt:ts
+        };
+        const curAvail=Number(current.availableVnd)||0;
+        if(curAvail+delta<0)return undefined;
+        return {
+          ...current,
+          availableVnd:curAvail+delta,
+          status:current.status==='locked'?'active':(current.status||'active'),
+          paymentEnabled:true,
+          updatedAt:ts
+        };
+      },undefined,false);
+
+      if(!walletTx.committed)throw error('Số dư ví thật không đủ để trừ.',409);
+      newWalletBalance=walletTx.snapshot.val().availableVnd;
+
+      await db.ref(`wallet_ledger/${uid}/${reqId}`).set({
+        id:reqId,
+        uid,
+        username,
+        type:type==='ADD'?'admin_credit':'admin_debit',
+        deltaVnd:delta,
+        availableAfterVnd:newWalletBalance,
+        heldAfterVnd:Number(walletTx.snapshot.val().heldVnd)||0,
+        status:'completed',
+        note:reason,
+        createdBy:ctx.uid,
+        createdAt:ts
+      });
+    }
+
+    const legacyTx=await db.ref(`users/${username}/balance`).transaction(b=>{
+      const cur=Number(b)||0;
+      if(cur+delta<0)return undefined;
+      return cur+delta;
+    },undefined,false);
+    if(!legacyTx.committed && !uid)throw error('Số dư không đủ để trừ.',409);
+
+    return res.json({
+      ok:true,
+      username,
+      type,
+      amount:amt,
+      availableVnd:newWalletBalance,
+      balance:legacyTx.committed?legacyTx.snapshot.val():null
+    });
   }
   if(action==='complete_old_order'){
     const orderId=String(req.body?.orderId||'');
