@@ -3307,9 +3307,7 @@ html.kp-light .kp-tether circle {
             void liveDepositRequest('live_deposit_create',{amountVnd:amount});
         });
         document.getElementById('live-deposit-refresh').addEventListener('click',refreshLiveDeposit);
-        setInterval(()=>{
-            if(!document.hidden&&!document.getElementById('tab-deposit').classList.contains('hidden')&&!liveDepositBusy)void refreshLiveDeposit();
-        },15000);
+        // Đã tắt tự động làm mới tab Nạp tiền mỗi 15 giây
         auth.onAuthStateChanged(()=>{void refreshLiveDeposit();});
 
         function generateBankQR() {
