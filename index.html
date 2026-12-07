@@ -2505,7 +2505,7 @@ html.kp-light .kp-tether circle {
                     kpHideSetup();showAuthScreen();return;
                 }
                 await kpSecureLoadAccount();
-                if(!kpSecurePoll) kpSecurePoll=setInterval(kpSecureRefresh,30000);
+                if(!kpSecurePoll) kpSecurePoll=setInterval(kpSecureRefresh,300000);
             });
         }
 
