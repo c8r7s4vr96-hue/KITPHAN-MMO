@@ -3230,85 +3230,136 @@ html.kp-light .kp-tether circle {
         // V7.1: các giao diện bản nháp V5.4–V5.9 đã được gỡ bỏ.
         // Giữ nguyên dữ liệu lịch sử trong Firebase, không tự ý xóa.
 
-        let liveDepositBusy=false;
-        let liveDepositGeneration=0;
-        function renderLiveDeposit(data){
-            const state=document.getElementById('live-deposit-state');
-            state.textContent=data.enabled?'Nạp tiền đang mở. Chuyển đúng số tiền và nội dung của yêu cầu.':'Nạp tiền đang tạm ngưng. '+(data.readinessMessage||'Vui lòng liên hệ quản trị viên.');
-            document.getElementById('live-deposit-create').disabled=!data.enabled||liveDepositBusy;
-            document.getElementById('live-deposit-balance').textContent='Ví thật khả dụng: '+Number(data.availableVnd||0).toLocaleString('vi-VN')+'đ · Tổng nạp SePay đã xác minh: '+Number(data.totalDepositedVnd||0).toLocaleString('vi-VN')+'đ';
-            const instructions=document.getElementById('live-deposit-instructions');
+let liveDepositBusy = false;
+        let liveDepositGeneration = 0;
+
+        function renderActiveQr(instructions, active) {
             instructions.replaceChildren();
-            const active=(data.intents||[]).find(item=>item.payable&&item.expiresAt>Date.now());
-            if(active){
-                const image=document.createElement('img');
-                image.src=active.qrUrl;image.alt='QR nạp '+Number(active.amountVnd).toLocaleString('vi-VN')+' đồng';
-                image.style.cssText='max-width:100%;width:300px;border-radius:12px';
-                const note=document.createElement('p');
-                note.textContent='MB Bank · '+active.accountName+' · '+active.accountNumber+
-                    ' · Nội dung: '+active.content+' · Hết hạn '+new Date(active.expiresAt).toLocaleString('vi-VN');
-                const copy=document.createElement('button');copy.type='button';
-                copy.className='px-4 py-2 border border-zinc-700 rounded-xl';
-                copy.textContent='Sao chép nội dung';
-                copy.onclick=async()=>{
-                    try{await navigator.clipboard.writeText(active.content);showToast('Đã sao chép nội dung.');}
-                    catch{showToast('Hãy chọn và sao chép nội dung hiển thị.','error');}
-                };
-                instructions.append(image,note,copy);
-            }
-            const list=document.getElementById('live-deposit-list');list.replaceChildren();
-            const labels={paid:'Đã cộng số dư',pending:'Chờ chuyển khoản',expired:'Hết hạn'};
-            for(const item of data.intents||[]){
-                const row=document.createElement('div');row.className='p-3 rounded-xl border border-zinc-800 break-words';
-                const text=document.createElement('p');
-                text.textContent=Number(item.amountVnd).toLocaleString('vi-VN')+'đ · '+(labels[item.status]||item.status)+' · '+item.code;
+            if (!active || !active.payable) return;
+
+            const image = document.createElement('img');
+            image.src = active.qrUrl;
+            image.alt = 'QR nạp ' + Number(active.amountVnd).toLocaleString('vi-VN') + ' đồng';
+            image.style.cssText = 'max-width:100%;width:300px;border-radius:12px;background:#fff;padding:6px';
+            image.onerror = () => {
+                image.alt = 'Không tải được ảnh VietQR — hãy chuyển khoản thủ công theo thông tin bên dưới.';
+            };
+
+            const note = document.createElement('p');
+            note.className = 'text-sm text-zinc-200 leading-relaxed';
+            note.textContent =
+                'MB Bank · ' + active.accountName +
+                ' · STK: ' + active.accountNumber +
+                ' · Số tiền: ' + Number(active.amountVnd).toLocaleString('vi-VN') + 'đ' +
+                ' · Nội dung: ' + active.content +
+                ' · Hết hạn: ' + new Date(active.expiresAt).toLocaleString('vi-VN');
+
+            const copy = document.createElement('button');
+            copy.type = 'button';
+            copy.className = 'px-4 py-2 border border-zinc-700 rounded-xl text-xs font-bold hover:border-white transition';
+            copy.textContent = 'Sao chép nội dung';
+            copy.onclick = async () => {
+                try {
+                    await navigator.clipboard.writeText(active.content);
+                    showToast('Đã sao chép nội dung: ' + active.content, 'success');
+                } catch {
+                    showToast('Hãy chọn và sao chép nội dung hiển thị.', 'error');
+                }
+            };
+            instructions.append(image, note, copy);
+        }
+
+        function renderLiveDeposit(data) {
+            const state = document.getElementById('live-deposit-state');
+            state.textContent = data.enabled
+                ? 'Nạp tiền đang mở. Chuyển đúng số tiền và nội dung của yêu cầu.'
+                : 'Nạp tiền đang tạm ngưng. ' + (data.readinessMessage || 'Vui lòng liên hệ quản trị viên.');
+            document.getElementById('live-deposit-create').disabled = !data.enabled || liveDepositBusy;
+            document.getElementById('live-deposit-balance').textContent =
+                'Ví thật khả dụng: ' + Number(data.availableVnd || 0).toLocaleString('vi-VN') +
+                'đ · Tổng nạp SePay đã xác minh: ' + Number(data.totalDepositedVnd || 0).toLocaleString('vi-VN') + 'đ';
+
+            const instructions = document.getElementById('live-deposit-instructions');
+            const active = (data.intents || []).find((item) => item.payable && item.status === 'pending');
+            renderActiveQr(instructions, active);
+
+            const list = document.getElementById('live-deposit-list');
+            list.replaceChildren();
+            const labels = { paid: 'Đã cộng số dư', pending: 'Chờ chuyển khoản', expired: 'Hết hạn', cancelled: 'Đã hủy' };
+            for (const item of data.intents || []) {
+                const row = document.createElement('div');
+                row.className = 'p-3 rounded-xl border border-zinc-800 break-words';
+                const text = document.createElement('p');
+                text.textContent = Number(item.amountVnd).toLocaleString('vi-VN') + 'đ · ' + (labels[item.status] || item.status) + ' · ' + item.code;
                 row.append(text);
-                if(item.status!=='paid'&&data.enabled){
-                    const check=document.createElement('button');check.type='button';
-                    check.textContent='Kiểm tra tiền đã chuyển';check.className='mt-2 underline';
-                    check.onclick=()=>liveDepositRequest('live_deposit_check',{code:item.code});
+                if (item.status !== 'paid' && item.status !== 'cancelled' && data.enabled) {
+                    const check = document.createElement('button');
+                    check.type = 'button';
+                    check.textContent = 'Kiểm tra tiền đã chuyển';
+                    check.className = 'mt-2 underline text-xs';
+                    check.onclick = () => liveDepositRequest('live_deposit_check', { code: item.code });
                     row.append(check);
                 }
                 list.append(row);
             }
-            if(!list.children.length)list.textContent='Chưa có yêu cầu nạp tiền.';
+            if (!list.children.length) list.textContent = 'Chưa có yêu cầu nạp tiền.';
         }
-        async function refreshLiveDeposit(){
-            const generation=++liveDepositGeneration;
-            const uid=auth.currentUser?.uid;
-            document.getElementById('live-deposit-instructions').replaceChildren();
-            document.getElementById('live-deposit-list').replaceChildren();
-            document.getElementById('live-deposit-balance').textContent='';
-            document.getElementById('live-deposit-create').disabled=true;
-            if(!uid){document.getElementById('live-deposit-state').textContent='Đăng nhập để nạp tiền.';return;}
-            try{
-                const data=await kpSecureRequest('/api/wallet?action=live_deposit_status');
-                if(generation!==liveDepositGeneration||auth.currentUser?.uid!==uid)return;
-                renderLiveDeposit(data);
-            }catch(e){document.getElementById('live-deposit-state').textContent='Không tải được trạng thái. '+e.message;}
-        }
-        async function liveDepositRequest(action,body){
-            if(liveDepositBusy)return;
-            liveDepositBusy=true;
-            const message=document.getElementById('live-deposit-message');
-            document.getElementById('live-deposit-create').disabled=true;
-            message.textContent='Đang xử lý…';
-            try{
-                const data=await kpSecureRequest('/api/wallet?action='+action,body);
-                message.textContent=data.scanLimited?'Đã kiểm tra một phần giao dịch. Nếu chưa có tiền, liên hệ hỗ trợ.':'Đã cập nhật. Nếu đã chuyển tiền, vui lòng chờ xác nhận.';
-            }catch(e){message.textContent=e.message;}
-            finally{liveDepositBusy=false;await refreshLiveDeposit();}
-        }
-        document.getElementById('live-deposit-create').addEventListener('click',()=>{
-            const amount=Number(document.getElementById('live-deposit-amount').value);
-            if(!Number.isSafeInteger(amount)||amount<10000||amount>10000000||amount%1000){
-                document.getElementById('live-deposit-message').textContent='Nhập số tiền hợp lệ theo hướng dẫn.';return;
+
+        async function refreshLiveDeposit() {
+            const generation = ++liveDepositGeneration;
+            const uid = auth.currentUser?.uid;
+            const createBtn = document.getElementById('live-deposit-create');
+            createBtn.disabled = true;
+            if (!uid) {
+                document.getElementById('live-deposit-instructions').replaceChildren();
+                document.getElementById('live-deposit-list').replaceChildren();
+                document.getElementById('live-deposit-balance').textContent = '';
+                document.getElementById('live-deposit-state').textContent = 'Đăng nhập để nạp tiền.';
+                return;
             }
-            void liveDepositRequest('live_deposit_create',{amountVnd:amount});
+            try {
+                const data = await kpSecureRequest('/api/wallet?action=live_deposit_status');
+                if (generation !== liveDepositGeneration || auth.currentUser?.uid !== uid) return;
+                renderLiveDeposit(data);
+            } catch (e) {
+                document.getElementById('live-deposit-state').textContent = 'Không tải được trạng thái: ' + e.message;
+            }
+        }
+
+        async function liveDepositRequest(action, body) {
+            if (liveDepositBusy) return;
+            liveDepositBusy = true;
+            const message = document.getElementById('live-deposit-message');
+            document.getElementById('live-deposit-create').disabled = true;
+            message.textContent = 'Đang xử lý…';
+            try {
+                const data = await kpSecureRequest('/api/wallet?action=' + action, body);
+                if (action === 'live_deposit_create' && data.intent) {
+                    renderActiveQr(document.getElementById('live-deposit-instructions'), data.intent);
+                    message.textContent = 'Đã tạo mã QR thành công. Vui lòng quét mã hoặc chuyển khoản đúng nội dung.';
+                } else {
+                    message.textContent = data.scanLimited
+                        ? 'Đã kiểm tra một phần giao dịch. Nếu chưa có tiền, liên hệ hỗ trợ.'
+                        : 'Đã cập nhật. Nếu đã chuyển tiền, vui lòng chờ xác nhận.';
+                }
+            } catch (e) {
+                message.textContent = 'Lỗi: ' + e.message;
+            } finally {
+                liveDepositBusy = false;
+                await refreshLiveDeposit();
+            }
+        }
+
+        document.getElementById('live-deposit-create').addEventListener('click', () => {
+            const amount = Number(document.getElementById('live-deposit-amount').value);
+            if (!Number.isSafeInteger(amount) || amount < 10000 || amount > 10000000 || amount % 1000 !== 0) {
+                document.getElementById('live-deposit-message').textContent = 'Nhập số tiền từ 10.000đ đến 10.000.000đ, bội số 1.000đ.';
+                return;
+            }
+            void liveDepositRequest('live_deposit_create', { amountVnd: amount });
         });
-        document.getElementById('live-deposit-refresh').addEventListener('click',refreshLiveDeposit);
-        // Đã tắt tự động làm mới tab Nạp tiền mỗi 15 giây
-        auth.onAuthStateChanged(()=>{void refreshLiveDeposit();});
+        document.getElementById('live-deposit-refresh').addEventListener('click', refreshLiveDeposit);
+        auth.onAuthStateChanged(() => { void refreshLiveDeposit(); });
 
         function generateBankQR() {
             // Legacy compatibility only. QR LIVE is rendered by renderLiveDeposit()
